@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>2048 · wxpsre</title>
+<style>body{font-family:system-ui;background:#faf8ef;color:#776e65;text-align:center;margin:0;padding:20px}h1{font-size:48px;margin:10px}.score{display:inline-block;background:#bbada0;color:#fff;padding:8px 16px;border-radius:6px;margin:4px}#board{display:grid;grid-template-columns:repeat(4,72px);gap:8px;justify-content:center;background:#bbada0;padding:8px;border-radius:8px;width:max-content;margin:16px auto;touch-action:none}.cell{width:72px;height:72px;background:#cdc1b4;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold}.v2{background:#eee4da}.v4{background:#ede0c8}.v8{background:#f2b179;color:#fff}.v16{background:#f59563;color:#fff}.v32{background:#f67c5f;color:#fff}.v64{background:#f65e3b;color:#fff}.v128{background:#edcf72;color:#fff;font-size:24px}.v256{background:#edcc61;color:#fff;font-size:24px}.v512{background:#edc850;color:#fff;font-size:24px}.v1024{background:#edc53f;color:#fff;font-size:20px}.v2048{background:#edc22e;color:#fff;font-size:20px}button{background:#8f7a66;color:#fff;border:0;padding:10px 20px;border-radius:6px;font-size:16px}</style></head>
+<body><h1>2048</h1><div class="score">分数 <span id="s">0</span></div><div class="score">最高 <span id="b">0</span></div>
+<div id="board"></div><button onclick="init()">新游戏</button><p>方向键 / WASD / 滑动</p>
+<script>let g,s,b=+localStorage.b2048||0;const B=document.getElementById('board');
+function init(){g=Array(16).fill(0);s=0;add();add();draw()}
+function add(){let e=g.map((v,i)=>v?null:i).filter(v=>v!==null);if(e.length)g[e[Math.random()*e.length|0]]=Math.random()<.9?2:4}
+function draw(){B.innerHTML=g.map(v=>`<div class="cell v${v}">${v||''}</div>`).join('');document.getElementById('s').textContent=s;if(s>b){b=s;localStorage.b2048=b}document.getElementById('b').textContent=b}
+function move(d){let o=[...g],idx=[];for(let i=0;i<4;i++){let l=[];for(let j=0;j<4;j++){let r=d<2?i:j,c=d==0?j:d==1?3-j:d==2?i:3-i;if(d>=2){r=d==2?j:3-j;c=i}l.push(r*4+c)}idx.push(l)}
+for(let l of idx){let v=l.map(i=>g[i]).filter(x=>x);for(let i=0;i<v.length-1;i++)if(v[i]==v[i+1]){v[i]*=2;s+=v[i];v.splice(i+1,1)}while(v.length<4)v.push(0);l.forEach((p,i)=>g[p]=v[i])}
+if(g.join()!=o.join()){add();draw();if(!g.includes(0)&&![0,1,2,3].some(()=>false))setTimeout(()=>{let dead=true;for(let i=0;i<16;i++){if(i%4<3&&g[i]==g[i+1])dead=false;if(i<12&&g[i]==g[i+4])dead=false}if(dead)alert('游戏结束，分数 '+s)},100)}}
+addEventListener('keydown',e=>{let m={ArrowLeft:0,ArrowRight:1,ArrowUp:2,ArrowDown:3,a:0,d:1,w:2,s:3}[e.key];if(m!==undefined){e.preventDefault();move(m)}});
+let tx,ty;B.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY});
+B.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?1:0):(dy>0?3:2))});
+init();</script></body></html>
